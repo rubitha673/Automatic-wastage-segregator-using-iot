@@ -1,0 +1,41 @@
+import cv2
+import numpy as np
+from tensorflow.keras.models import load_model
+
+# Load machine learning model for waste classification
+model = load_model('waste_classification_model.h5')
+
+# Initialize camera
+cap = cv2.VideoCapture(0)
+
+while True:
+    # Capture image of waste
+    ret, frame = cap.read()
+
+    # Preprocess image for machine learning model
+    img = cv2.resize(frame, (224, 224))
+    img = img / 255.0
+
+    # Classify waste using machine learning model
+    prediction = model.predict(img[np.newaxis, ...])
+
+    # Determine waste category based on prediction
+    if prediction[0][0] > 0.5:
+        waste_category = 'recyclable'
+    else:
+        waste_category = 'non-recyclable'
+
+    # Sort waste based on category
+    if waste_category == 'recyclable':
+        # Activate servo motor to sort recyclable waste
+        pwm.ChangeDutyCycle(7.5)
+    else:
+        # Activate servo motor to sort non-recyclable waste
+        pwm.ChangeDutyCycle(2.5)
+
+    # Display output
+    cv2.imshow('Waste Classification', frame)
+
+    # Exit on key press
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        break
